@@ -1,0 +1,19 @@
+# VIP del cluster. Requiere MetalLB v0.16.2 instalado y ServiceLB desactivado en
+# /etc/rancher/k3s/config.yaml del control node (disable: servicelb).
+apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  name: vip
+  namespace: metallb-system
+spec:
+  addresses:
+    - 10.0.0.125/32
+---
+apiVersion: metallb.io/v1beta1
+kind: L2Advertisement
+metadata:
+  name: vip
+  namespace: metallb-system
+spec:
+  ipAddressPools:
+    - vip
