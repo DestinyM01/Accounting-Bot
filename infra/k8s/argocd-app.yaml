@@ -1,0 +1,35 @@
+# Aplicar una sola vez en el cluster:
+#   kubectl apply -f infra/k8s/argocd-app.yaml -n argocd
+# Sin finalizer y con prune desactivado a proposito: borrar esta Application o un
+# archivo de esta carpeta no debe llevarse la VIP ni los certificados.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cluster-infra
+  namespace: argocd
+spec:
+  project: default
+
+  source:
+    repoURL: https://github.com/DestinyM01/Accounting-Bot
+    targetRevision: main
+    path: infra/k8s/
+    directory:
+      exclude: "argocd-app.yaml"
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+
+  syncPolicy:
+    automated:
+      prune: false
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true
+    retry:
+      limit: 3
+      backoff:
+        duration: 10s
+        maxDuration: 3m
+        factor: 2
